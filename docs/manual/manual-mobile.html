@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2563eb">
+<title>SNS Bookmark Intelligence 사용 매뉴얼 (모바일)</title>
+<style>
+  :root {
+    --bg-light: #f6f7f9;      --bg-dark: #0f1115;
+    --panel-light: #ffffff;   --panel-dark: #181b21;
+    --text-light: #111827;    --text-dark: #e8eaee;
+    --muted-light: #4b5563;   --muted-dark: #a3aab8;
+    --border-light: #e5e7eb;  --border-dark: #2c313a;
+    --accent-light: #2563eb;  --accent-dark: #7aa7ff;
+    --note-light: #eff6ff;    --note-dark: #16233d;
+    --warn-light: #fffbeb;    --warn-dark: #33270c;
+    --warn-line-light: #d97706; --warn-line-dark: #f0b04a;
+    --code-light: #f3f4f6;    --code-dark: #222730;
+
+    --bg: var(--bg-light);
+    --panel: var(--panel-light);
+    --text: var(--text-light);
+    --muted: var(--muted-light);
+    --border: var(--border-light);
+    --accent: var(--accent-light);
+    --note: var(--note-light);
+    --warn: var(--warn-light);
+    --warn-line: var(--warn-line-light);
+    --code: var(--code-light);
+
+    --target-size: 24px;
+    --nav-h: 3.5rem;
+
+    @media (prefers-color-scheme: dark) {
+      --bg: var(--bg-dark);
+      --panel: var(--panel-dark);
+      --text: var(--text-dark);
+      --muted: var(--muted-dark);
+      --border: var(--border-dark);
+      --accent: var(--accent-dark);
+      --note: var(--note-dark);
+      --warn: var(--warn-dark);
+      --warn-line: var(--warn-line-dark);
+      --code: var(--code-dark);
+    }
+    @supports (color: light-dark(white, black)) {
+      --bg: light-dark(var(--bg-light), var(--bg-dark));
+      --panel: light-dark(var(--panel-light), var(--panel-dark));
+      --text: light-dark(var(--text-light), var(--text-dark));
+      --muted: light-dark(var(--muted-light), var(--muted-dark));
+      --border: light-dark(var(--border-light), var(--border-dark));
+      --accent: light-dark(var(--accent-light), var(--accent-dark));
+      --note: light-dark(var(--note-light), var(--note-dark));
+      --warn: light-dark(var(--warn-light), var(--warn-dark));
+      --warn-line: light-dark(var(--warn-line-light), var(--warn-line-dark));
+      --code: light-dark(var(--code-light), var(--code-dark));
+    }
+    color-scheme: light dark;
+    accent-color: var(--accent);
+  }
+  @media (pointer: coarse) { :root { --target-size: 44px; } }
+
+  * { box-sizing: border-box; }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-block-start: calc(var(--nav-h) + 0.75rem);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 1rem;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+    word-break: keep-all;
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+  a { color: var(--accent); }
+  a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  h1, h2, h3 { line-height: 1.35; text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  :where(a, code) { overflow-wrap: anywhere; }
+  :where(a, button, summary) { min-block-size: var(--target-size); }
+
+  /* 상단 고정 목차: 가로 스크롤 */
+  .topnav {
+    position: sticky; inset-block-start: 0; z-index: 10;
+    background: var(--panel);
+    border-block-end: 1px solid var(--border);
+    padding-block-start: env(safe-area-inset-top, 0px);
+  }
+  .topnav ul {
+    list-style: none; margin: 0; padding: 0.4rem 0.75rem;
+    display: flex; gap: 0.4rem; overflow-x: auto; overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .topnav ul::-webkit-scrollbar { display: none; }
+  .topnav a {
+    display: inline-flex; align-items: center; white-space: nowrap;
+    min-block-size: 2.75rem; padding-inline: 0.9rem;
+    border-radius: 999px; background: var(--code); color: var(--text);
+    text-decoration: none; font-size: 0.92rem;
+  }
+  .topnav a:active { background: var(--note); color: var(--accent); }
+
+  main { padding: 1.25rem 1rem 3rem; max-inline-size: 42rem; margin-inline: auto; }
+  header.hero h1 { font-size: 1.55rem; margin: 0.5rem 0; }
+  header.hero p { color: var(--muted); margin: 0 0 0.5rem; }
+  .badge-doc {
+    display: inline-block; font-size: 0.8rem; font-weight: 600;
+    padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--note); color: var(--accent);
+  }
+  .switch {
+    display: inline-flex; align-items: center; min-block-size: var(--target-size);
+    font-size: 0.92rem;
+  }
+
+  section { margin-block-end: 2.25rem; }
+  section > h2 { font-size: 1.3rem; margin-block: 0 0.75rem; padding-block-end: 0.4rem; border-block-end: 1px solid var(--border); }
+  h3 { font-size: 1.05rem; margin-block: 1.4rem 0.4rem; }
+  ol.steps { padding-inline-start: 1.5rem; }
+  ol.steps > li { margin-block-end: 0.6rem; padding-inline-start: 0.2rem; }
+  ul { padding-inline-start: 1.3rem; }
+  code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    background: var(--code); padding: 0.1rem 0.35rem; border-radius: 5px; font-size: 0.88em;
+  }
+  strong.ui { color: var(--accent); font-weight: 700; }
+
+  .note, .warn {
+    margin-block: 1rem; padding: 0.7rem 0.9rem;
+    border-inline-start: 4px solid var(--accent);
+    background: var(--note); border-radius: 0 8px 8px 0;
+  }
+  .warn { border-inline-start-color: var(--warn-line); background: var(--warn); }
+  .note > :first-child, .warn > :first-child { margin-block-start: 0; }
+  .note > :last-child, .warn > :last-child { margin-block-end: 0; }
+  .note-title { font-weight: 700; display: block; }
+
+  /* 표 대신 카드형 목록 */
+  dl.defs { margin: 1rem 0; display: grid; gap: 0.6rem; }
+  dl.defs > div { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.85rem; }
+  dl.defs dt { font-weight: 700; }
+  dl.defs dd { margin: 0.15rem 0 0; color: var(--muted); }
+  dl.defs dd strong.ui { color: var(--accent); }
+
+  /* 화면 도식 */
+  figure { margin: 1.1rem 0; }
+  figcaption { color: var(--muted); font-size: 0.88rem; margin-block-start: 0.5rem; }
+  .phone {
+    inline-size: min(100%, 18rem); margin-inline: auto;
+    border: 2px solid var(--border); border-radius: 22px; overflow: hidden; background: var(--panel);
+    font-size: 0.8rem;
+  }
+  .phone .nav { display: flex; gap: 0.3rem; padding: 0.5rem; overflow: hidden; border-block-end: 1px solid var(--border); background: var(--bg); }
+  .phone .nav b { white-space: nowrap; padding: 0.2rem 0.6rem; border-radius: 999px; font-weight: 500; background: var(--code); }
+  .phone .nav b.on { background: var(--note); color: var(--accent); font-weight: 700; }
+  .phone .body { padding: 0.6rem; display: grid; gap: 0.45rem; }
+  .phone .bar { display: flex; gap: 0.3rem; }
+  .phone .bar span { flex: 1; border: 1px dashed var(--border); border-radius: 6px; padding: 0.25rem 0.5rem; color: var(--muted); }
+  .phone .bar em { font-style: normal; background: var(--accent); color: var(--panel); border-radius: 6px; padding: 0.25rem 0.7rem; font-weight: 600; }
+  .phone .card { border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.6rem; display: grid; gap: 0.15rem; }
+  .pill { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 0.03rem 0.5rem; border-radius: 999px; background: var(--code); }
+  .pill.x { background: #111827; color: #fff; }
+  .pill.wait { background: #fef3c7; color: #92400e; }
+  .tagchip { font-size: 0.7rem; background: var(--note); color: var(--accent); border-radius: 999px; padding: 0.03rem 0.5rem; }
+
+  .sheet {
+    inline-size: min(100%, 18rem); margin-inline: auto;
+    border: 2px solid var(--border); border-radius: 22px 22px 0 0; background: var(--panel); padding: 0.8rem; font-size: 0.85rem;
+  }
+  .sheet .grab { inline-size: 2.5rem; block-size: 4px; border-radius: 4px; background: var(--border); margin: 0 auto 0.6rem; }
+  .sheet .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; }
+  .sheet .apps span { border: 1px solid var(--border); border-radius: 10px; padding: 0.5rem 0.2rem; }
+  .sheet .apps span.me { border-color: var(--accent); background: var(--note); color: var(--accent); font-weight: 700; }
+
+  /* FAQ */
+  details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin-block-end: 0.6rem; }
+  summary { cursor: pointer; padding: 0.7rem 0.9rem; font-weight: 600; display: flex; align-items: center; }
+  details > :not(summary) { margin-inline: 0.9rem; }
+  details > :last-child { margin-block-end: 0.9rem; }
+
+  .totop { display: inline-flex; align-items: center; margin-block-start: 1rem; }
+  footer { color: var(--muted); font-size: 0.85rem; border-block-start: 1px solid var(--border); padding-block-start: 1rem; margin-block-start: 2rem; }
+
+  @media (min-width: 48rem) {
+    main { padding-block-start: 2rem; }
+  }
+  @media print {
+    .topnav, .totop { display: none; }
+    body { background: #fff; color: #000; }
+    details > :not(summary) { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav" aria-label="목차">
+  <ul>
+    <li><a href="#start">시작하기</a></li>
+    <li><a href="#layout">화면 구성</a></li>
+    <li><a href="#install">앱 설치</a></li>
+    <li><a href="#share">공유로 저장</a></li>
+    <li><a href="#paste">붙여넣기 저장</a></li>
+    <li><a href="#inbox">Inbox</a></li>
+    <li><a href="#detail">상세 화면</a></li>
+    <li><a href="#organize">컬렉션·태그</a></li>
+    <li><a href="#search">검색</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+</nav>
+
+<main id="content">
+  <header class="hero">
+    <span class="badge-doc">모바일 버전</span>
+    <h1>SNS Bookmark Intelligence 사용 매뉴얼</h1>
+    <p>스마트폰에서 X, Threads, 웹 링크를 저장하고 정리하는 방법입니다. 공유 버튼 한 번으로 저장하는 방법을 가장 먼저 익혀 두세요.</p>
+    <a class="switch" href="manual-pc.html">PC용 매뉴얼 보기 →</a>
+  </header>
+
+  <section id="start" aria-labelledby="h-start">
+    <h2 id="h-start">1. 시작하기</h2>
+    <p>관리자가 알려준 주소를 휴대폰 브라우저(Chrome 권장)에서 엽니다. 가입한 이메일과 비밀번호로 로그인합니다.</p>
+    <ol class="steps">
+      <li>주소를 열면 로그인 화면이 나옵니다.</li>
+      <li>이메일과 비밀번호를 입력하고 <strong class="ui">로그인</strong>을 누릅니다.</li>
+      <li>처음 쓰는 계정이고 가입이 열려 있으면 <strong class="ui">계정 만들기</strong>로 가입합니다. 비밀번호는 8자 이상입니다.</li>
+    </ol>
+    <div class="note">
+      <span class="note-title">로그인 유지</span>
+      <p>한 번 로그인하면 계속 유지되고, 쓸 때마다 만료 기간이 늘어납니다. 비밀번호를 잊었다면 관리자에게 재설정을 요청하세요.</p>
+    </div>
+  </section>
+
+  <section id="layout" aria-labelledby="h-layout">
+    <h2 id="h-layout">2. 화면 구성</h2>
+    <p>모바일에서는 메뉴가 화면 위쪽에 가로로 나열됩니다. 메뉴가 화면보다 길면 손가락으로 좌우로 밀어서 볼 수 있습니다.</p>
+
+    <figure>
+      <div class="phone" role="img" aria-label="위쪽에 Inbox, Collections, Tags, Search, Settings 메뉴가 가로로 있고 아래에 URL 입력창과 저장 항목 카드가 있는 휴대폰 화면 도식">
+        <div class="nav" aria-hidden="true"><b class="on">Inbox</b><b>Collections</b><b>Tags</b><b>Search</b><b>Settings</b></div>
+        <div class="body" aria-hidden="true">
+          <div class="bar"><span>저장한 항목 검색</span><em>검색</em></div>
+          <div class="bar"><span>URL을 붙여넣으세요</span><em>저장</em></div>
+          <div class="card"><div><span class="pill x">X</span> <span class="pill">안 읽음</span></div><strong>항목 제목</strong><div><span class="tagchip">#태그</span></div></div>
+          <div class="card"><div><span class="pill wait">분석 중</span></div><strong>example.com</strong></div>
+        </div>
+      </div>
+      <figcaption>그림 1. Inbox 화면(도식)</figcaption>
+    </figure>
+
+    <dl class="defs">
+      <div><dt>Inbox</dt><dd>저장한 항목 목록. 붙여넣어 저장, 안 읽음·보관함 보기</dd></div>
+      <div><dt>Collections</dt><dd>주제별 폴더. 만들기, 이름 변경, 삭제</dd></div>
+      <div><dt>Tags</dt><dd>태그 목록. 누르면 해당 항목만 표시</dd></div>
+      <div><dt>Search</dt><dd>제목, 작성자, 본문, 메모, 태그 검색</dd></div>
+      <div><dt>Settings</dt><dd>계정 확인, 로그아웃</dd></div>
+    </dl>
+  </section>
+
+  <section id="install" aria-labelledby="h-install">
+    <h2 id="h-install">3. 앱으로 설치하기 (Android)</h2>
+    <p>홈 화면에 앱으로 설치해 두면 다른 앱의 공유 메뉴에 "SNS Bookmark Intelligence"가 나타납니다. 설치는 한 번만 하면 됩니다.</p>
+    <ol class="steps">
+      <li>Android의 <strong>Chrome</strong>에서 앱 주소를 엽니다.</li>
+      <li>로그인합니다.</li>
+      <li>Chrome 오른쪽 위 <strong class="ui">⋮ 메뉴</strong>를 엽니다.</li>
+      <li><strong class="ui">앱 설치</strong> 또는 <strong class="ui">홈 화면에 추가</strong>를 누릅니다.</li>
+      <li>확인 창에서 <strong class="ui">설치</strong>를 누르면 홈 화면에 아이콘이 생깁니다.</li>
+    </ol>
+    <div class="warn">
+      <span class="note-title">설치 조건</span>
+      <p>앱 주소가 <strong>https://</strong>로 시작해야 설치와 공유 연동이 됩니다. <code>http://</code> 주소나 PC의 <code>localhost</code>는 휴대폰에서 쓸 수 없습니다. 관리자에게 HTTPS 주소를 받으세요.</p>
+    </div>
+    <div class="note">
+      <span class="note-title">iPhone·iPad</span>
+      <p>iOS는 다른 앱의 공유 메뉴에 웹 앱을 추가하는 기능을 지원하지 않습니다. Safari에서 <strong>홈 화면에 추가</strong>로 아이콘은 만들 수 있지만, 저장은 4장의 붙여넣기 방법으로 합니다.</p>
+    </div>
+  </section>
+
+  <section id="share" aria-labelledby="h-share">
+    <h2 id="h-share">4. 공유 버튼으로 저장하기</h2>
+    <p>가장 빠른 방법입니다. 링크를 복사하거나 붙여넣을 필요가 없습니다.</p>
+    <ol class="steps">
+      <li>X, Threads, Chrome 등에서 저장할 글을 엽니다.</li>
+      <li><strong class="ui">공유</strong> 버튼을 누릅니다.</li>
+      <li>공유 목록에서 <strong class="ui">SNS Bookmark Intelligence</strong>를 고릅니다.</li>
+      <li>"저장 중…" 다음에 <strong class="ui">저장 완료</strong>가 나오고, 잠시 뒤 Inbox로 자동 이동합니다.</li>
+      <li>몇 초 뒤 카드에 제목과 작성자가 채워집니다.</li>
+    </ol>
+
+    <figure>
+      <div class="sheet" role="img" aria-label="공유 시트에 여러 앱 아이콘이 있고 SNS Bookmark Intelligence가 강조된 도식">
+        <div class="grab" aria-hidden="true"></div>
+        <div class="apps" aria-hidden="true">
+          <span>메시지</span><span>메모</span><span class="me">SNS Bookmark Intelligence</span>
+        </div>
+      </div>
+      <figcaption>그림 2. 공유 시트(도식). 기기마다 모양은 다릅니다.</figcaption>
+    </figure>
+
+    <h3>저장 결과 안내</h3>
+    <dl class="defs">
+      <div><dt>저장 완료</dt><dd>새 항목이 저장되었습니다.</dd></div>
+      <div><dt>이미 저장된 항목이에요</dt><dd>같은 글이 이미 있어 새로 만들지 않았습니다.</dd></div>
+      <div><dt>공유된 내용에서 URL을 찾지 못했어요</dt><dd>공유한 내용에 링크가 없습니다. 링크가 있는 글에서 다시 공유하세요.</dd></div>
+      <div><dt>저장하지 못했어요</dt><dd>오류 사유가 함께 표시됩니다. <strong class="ui">Inbox로 이동</strong>을 눌러 확인하고 다시 시도하세요.</dd></div>
+    </dl>
+
+    <div class="note">
+      <span class="note-title">로그인이 풀려 있을 때</span>
+      <p>공유했는데 로그인 화면이 나오면 로그인하세요. 로그인이 끝나면 공유했던 링크가 이어서 저장됩니다.</p>
+    </div>
+    <div class="note">
+      <span class="note-title">X 앱에서 공유할 때</span>
+      <p>X 앱은 글 내용과 링크를 함께 보냅니다. 앱이 그중 링크만 찾아서 저장하므로 따로 편집할 필요가 없습니다.</p>
+    </div>
+  </section>
+
+  <section id="paste" aria-labelledby="h-paste">
+    <h2 id="h-paste">5. 링크 붙여넣어 저장하기</h2>
+    <p>공유 메뉴를 쓸 수 없을 때(iPhone, 앱 미설치 등) 사용합니다.</p>
+    <ol class="steps">
+      <li>저장할 글에서 링크를 복사합니다(공유 → <strong class="ui">링크 복사</strong>).</li>
+      <li>앱의 <strong class="ui">Inbox</strong> 화면을 엽니다.</li>
+      <li>위쪽 <strong class="ui">URL을 붙여넣으세요</strong> 입력창을 길게 눌러 <strong class="ui">붙여넣기</strong>를 고릅니다.</li>
+      <li><strong class="ui">저장</strong>을 누릅니다. "저장했어요"가 나오면 목록 맨 위에 카드가 생깁니다.</li>
+    </ol>
+    <ul>
+      <li>글 문구와 링크가 섞여 있어도 링크만 찾아 저장합니다.</li>
+      <li>보관함 화면에서는 입력창이 보이지 않습니다. Inbox에서 저장하세요.</li>
+    </ul>
+  </section>
+
+  <section id="inbox" aria-labelledby="h-inbox">
+    <h2 id="h-inbox">6. Inbox 사용하기</h2>
+
+    <h3>카드 읽는 법</h3>
+    <dl class="defs">
+      <div><dt>출처 배지</dt><dd><code>X</code>, <code>THREADS</code>, <code>WEB</code> 중 하나</dd></div>
+      <div><dt>상태 배지</dt><dd>대기 중, 분석 중, 실패. 수집이 끝나면 사라집니다. 3초마다 자동으로 갱신됩니다.</dd></div>
+      <div><dt>안 읽음</dt><dd>아직 읽음으로 표시하지 않은 항목</dd></div>
+      <div><dt>제목</dt><dd>누르면 상세 화면으로 이동합니다.</dd></div>
+      <div><dt>원문 열기</dt><dd>원래 글을 새 탭에서 엽니다.</dd></div>
+      <div><dt>썸네일</dt><dd>카드 오른쪽의 작은 이미지</dd></div>
+    </dl>
+
+    <h3>목록 보기 바꾸기</h3>
+    <ul>
+      <li><strong class="ui">안 읽음</strong>: 안 읽은 항목만 봅니다.</li>
+      <li><strong class="ui">보관함</strong>: 보관한 항목만 봅니다.</li>
+      <li><strong class="ui">전체</strong>: 보관하지 않은 모든 항목을 봅니다.</li>
+    </ul>
+    <p>목록은 20개씩 불러오고, 아래로 스크롤하면 이어서 나옵니다.</p>
+    <div class="note"><p>상태가 <strong>실패</strong>인 항목은 상세 화면에서 <strong>다시 시도</strong>를 누르세요.</p></div>
+  </section>
+
+  <section id="detail" aria-labelledby="h-detail">
+    <h2 id="h-detail">7. 항목 상세 화면</h2>
+    <p>카드 제목을 누르면 열립니다. 메모 외의 변경은 누르는 즉시 저장됩니다.</p>
+    <dl class="defs">
+      <div><dt>← 뒤로</dt><dd>이전 화면으로 돌아갑니다.</dd></div>
+      <div><dt>원문 열기 ↗</dt><dd>원래 글을 엽니다.</dd></div>
+      <div><dt>읽음으로 표시 / 안 읽음으로 표시</dt><dd>읽은 상태를 바꿉니다.</dd></div>
+      <div><dt>보관 / 보관 해제</dt><dd>보관하면 Inbox 기본 목록에서 빠지고 보관함으로 이동합니다.</dd></div>
+      <div><dt>평점</dt><dd>드롭다운에서 별 1~5개를 고릅니다. <code>-</code>는 평점 지우기입니다.</dd></div>
+      <div><dt>태그</dt><dd>입력창에 쓰고 키보드의 <strong class="ui">Enter</strong> 또는 <strong class="ui">추가</strong>를 누릅니다. 입력하면 기존 태그가 후보로 나옵니다. 태그 옆 <strong class="ui">×</strong>로 뗍니다.</dd></div>
+      <div><dt>컬렉션</dt><dd>이름 앞 체크박스를 켜면 담기고 끄면 빠집니다. 여러 컬렉션에 동시에 담을 수 있습니다.</dd></div>
+      <div><dt>내 메모</dt><dd>글을 쓰고 <strong class="ui">메모 저장</strong>을 눌러야 저장됩니다. 메모도 검색됩니다.</dd></div>
+      <div><dt>삭제</dt><dd>오른쪽 위 <strong class="ui">삭제</strong> → 확인. 되돌릴 수 없습니다.</dd></div>
+    </dl>
+    <div class="warn"><p>삭제는 복구할 수 없습니다. 나중에 안 볼 항목이라면 <strong>보관</strong>을 권장합니다.</p></div>
+  </section>
+
+  <section id="organize" aria-labelledby="h-organize">
+    <h2 id="h-organize">8. 컬렉션과 태그</h2>
+
+    <h3>컬렉션</h3>
+    <ol class="steps">
+      <li>위쪽 메뉴에서 <strong class="ui">Collections</strong>를 엽니다.</li>
+      <li><strong class="ui">새 컬렉션 이름</strong>을 입력하고 <strong class="ui">만들기</strong>를 누릅니다.</li>
+      <li>컬렉션을 누르면 담긴 항목이 나옵니다. 보관한 항목도 함께 보입니다.</li>
+      <li><strong class="ui">이름 변경</strong>으로 이름을 바꾸고 <strong class="ui">저장</strong>을 누릅니다.</li>
+      <li><strong class="ui">삭제</strong>는 컬렉션만 지우고 항목은 남깁니다.</li>
+    </ol>
+    <p>항목을 컬렉션에 담는 방법은 7장의 <strong>컬렉션</strong> 항목을 참고하세요.</p>
+
+    <h3>태그</h3>
+    <ol class="steps">
+      <li>항목 상세 화면에서 태그를 추가합니다.</li>
+      <li>위쪽 메뉴의 <strong class="ui">Tags</strong>에서 태그별 항목 수를 확인합니다.</li>
+      <li>태그를 누르면 그 태그가 붙은 항목만 모아 봅니다.</li>
+    </ol>
+  </section>
+
+  <section id="search" aria-labelledby="h-search">
+    <h2 id="h-search">9. 검색</h2>
+    <ol class="steps">
+      <li>위쪽 메뉴에서 <strong class="ui">Search</strong>를 열거나 Inbox 맨 위 검색창을 씁니다.</li>
+      <li>검색어를 입력하고 <strong class="ui">검색</strong>을 누릅니다.</li>
+      <li>결과가 20개를 넘으면 아래 <strong class="ui">더 보기</strong>를 누릅니다.</li>
+    </ol>
+    <p>검색 범위는 제목, 작성자, 본문, 내 메모, 태그입니다.</p>
+  </section>
+
+  <section aria-labelledby="h-settings">
+    <h2 id="h-settings">10. 설정과 로그아웃</h2>
+    <p><strong class="ui">Settings</strong>에서 로그인한 계정을 확인하고 <strong class="ui">로그아웃</strong>할 수 있습니다. 휴대폰을 잃어버렸거나 다른 사람에게 빌려줄 때는 로그아웃하세요. 설치한 앱을 지워도 저장한 데이터는 서버에 그대로 남습니다.</p>
+  </section>
+
+  <section id="faq" aria-labelledby="h-faq">
+    <h2 id="h-faq">11. 자주 묻는 질문</h2>
+
+    <details>
+      <summary>공유 목록에 앱이 보이지 않아요.</summary>
+      <p>다음을 차례로 확인하세요.</p>
+      <ul>
+        <li>Android의 Chrome에서 <strong>https://</strong> 주소로 설치했는지 확인합니다.</li>
+        <li>홈 화면에 앱 아이콘이 있는지 확인합니다. 없으면 3장을 다시 진행합니다.</li>
+        <li>공유 목록 맨 아래의 <strong>더보기</strong>를 눌러 전체 앱 목록에서 찾아봅니다.</li>
+        <li>그래도 안 보이면 앱을 지우고 다시 설치합니다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>공유하면 로그인 화면이 나와요.</summary>
+      <p>로그인이 풀려 있는 상태입니다. 로그인하면 공유했던 링크가 이어서 저장됩니다.</p>
+    </details>
+
+    <details>
+      <summary>"이미 저장된 항목이에요"라고 나와요.</summary>
+      <p>같은 글이 이미 있다는 뜻입니다. Inbox나 검색에서 찾아보세요. 보관한 항목이면 <strong>보관함</strong>에 있습니다.</p>
+    </details>
+
+    <details>
+      <summary>제목이 비어 있거나 주소만 보여요.</summary>
+      <p>"대기 중" 또는 "분석 중"이면 몇 초 기다리면 채워집니다. "실패"면 상세 화면에서 <strong>다시 시도</strong>를 누르세요. 로그인이 필요한 글이나 삭제된 글은 정보를 가져오지 못할 수 있습니다.</p>
+    </details>
+
+    <details>
+      <summary>화면이 열리지 않거나 오류가 나요.</summary>
+      <p>데이터 연결이 끊겼을 수 있습니다. 앱을 닫았다가 다시 열고, 계속되면 관리자에게 알려주세요. 휴대폰이 비행기 모드이거나 인터넷에 연결되지 않은 경우에도 저장할 수 없습니다.</p>
+    </details>
+
+    <details>
+      <summary>로그인이 안 돼요.</summary>
+      <p>이메일과 비밀번호를 다시 확인하세요. 짧은 시간에 여러 번 틀리면 잠시 제한될 수 있으니 조금 뒤에 다시 시도하세요. 비밀번호를 모르면 관리자에게 재설정을 요청하세요.</p>
+    </details>
+  </section>
+
+  <a class="totop" href="#content">↑ 맨 위로</a>
+
+  <footer>
+    <p>SNS Bookmark Intelligence 사용 매뉴얼 · 모바일 버전 · <a href="manual-pc.html">PC 버전 보기</a></p>
+  </footer>
+</main>
+</body>
+</html>

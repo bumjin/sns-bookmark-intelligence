@@ -1,7 +1,10 @@
 name: sns-bookmark-intelligence
 
 services:
+  # Local fallback DB. Not started by default; the app uses the Coolify PostgreSQL from DATABASE_URL.
+  # Start it with: docker compose --profile local-db up -d postgres
   postgres:
+    profiles: ['local-db']
     image: pgvector/pgvector:pg16
     restart: unless-stopped
     environment:
@@ -24,11 +27,8 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-sbi}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sbi}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
       API_PORT: 4000
       API_HOST: 0.0.0.0
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
@@ -54,12 +54,9 @@ services:
       context: .
       dockerfile: workers/ai-worker/Dockerfile
     restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
     environment:
       # For least privilege, create a login for role sbi_worker and set WORKER_DATABASE_URL in .env
-      DATABASE_URL: ${WORKER_DATABASE_URL:-postgres://${POSTGRES_USER:-sbi}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sbi}}
+      DATABASE_URL: ${WORKER_DATABASE_URL:-${DATABASE_URL:?set DATABASE_URL in .env}}
       WORKER_POLL_INTERVAL_SEC: ${WORKER_POLL_INTERVAL_SEC:-2}
       WORKER_MAX_RETRIES: ${WORKER_MAX_RETRIES:-5}
       WORKER_LEASE_SEC: ${WORKER_LEASE_SEC:-120}

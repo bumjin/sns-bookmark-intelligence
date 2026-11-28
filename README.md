@@ -14,7 +14,7 @@ X / Threads / 웹 URL을 저장하고 Inbox, 컬렉션, 태그, 검색으로 관
 
 ```powershell
 Copy-Item .env.example .env      # POSTGRES_PASSWORD, DATABASE_URL 비밀번호를 바꾸세요
-docker compose up -d --build     # postgres, api(시작 시 migration 자동 적용), web, ai-worker
+docker compose up -d --build     # api(시작 시 migration 자동 적용), web, ai-worker
 ```
 
 - Web: http://localhost:3000 → 회원가입 후 `.env`에서 `ALLOW_SIGNUP=false`로 바꾸고 `docker compose up -d api`
