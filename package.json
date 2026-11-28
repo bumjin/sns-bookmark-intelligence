@@ -1,0 +1,33 @@
+{
+  "name": "sns-bookmark-intelligence",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.33.3",
+  "scripts": {
+    "dev:api": "pnpm --filter @sbi/api dev",
+    "dev:web": "pnpm --filter @sbi/web dev",
+    "db:migrate": "dotenv -e .env -- node-pg-migrate -m database/migrations -j sql up",
+    "db:rollback": "dotenv -e .env -- node-pg-migrate -m database/migrations -j sql down",
+    "db:migrate:test": "dotenv -e .env -- node scripts/migrate-test.mjs",
+    "user:reset-password": "pnpm --filter @sbi/api reset-password",
+    "test": "pnpm -r --if-present test",
+    "test:worker": "cd workers/ai-worker && python -m pytest -q",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "@playwright/test": "^1.65.1",
+    "dotenv-cli": "^7.4.2",
+    "eslint": "^9.15.0",
+    "globals": "^17.14.0",
+    "node-pg-migrate": "^7.9.0",
+    "pg": "^8.13.1",
+    "prettier": "^3.4.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.16.0",
+    "vitest": "^2.1.8"
+  }
+}

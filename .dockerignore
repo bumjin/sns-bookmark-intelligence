@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/dist
+.git
+.env
+.env.*
+!.env.example
+workers/ai-worker/.venv
+**/__pycache__
+test-results
+playwright-report
+backups

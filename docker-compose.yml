@@ -1,0 +1,68 @@
+name: sns-bookmark-intelligence
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sbi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-sbi}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-sbi} -d ${POSTGRES_DB:-sbi}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-sbi}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sbi}
+      API_PORT: 4000
+      API_HOST: 0.0.0.0
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - '${API_PORT:-4000}:4000'
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        API_INTERNAL_URL: http://api:4000
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - '${WEB_PORT:-3000}:3000'
+
+  ai-worker:
+    build:
+      context: .
+      dockerfile: workers/ai-worker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # For least privilege, create a login for role sbi_worker and set WORKER_DATABASE_URL in .env
+      DATABASE_URL: ${WORKER_DATABASE_URL:-postgres://${POSTGRES_USER:-sbi}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sbi}}
+      WORKER_POLL_INTERVAL_SEC: ${WORKER_POLL_INTERVAL_SEC:-2}
+      WORKER_MAX_RETRIES: ${WORKER_MAX_RETRIES:-5}
+      WORKER_LEASE_SEC: ${WORKER_LEASE_SEC:-120}
+
+volumes:
+  pgdata:
